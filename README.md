@@ -6,7 +6,7 @@
 
 ## 文件
 
-- `scripts/`：冻结输入、审计、训练、两版采样、质量检索、结果汇总及八类图的脚本。
+- `scripts/`：冻结输入、数据审计、LSTM 训练、两版采样和质量检索评价。
 - `lstm_shared/`：化学处理、SMILES 约束和数据划分工具。
 - `docs/INPUTS.md`：输入格式、数据可用性和复现边界。
 - `tests/`：轻量的划分与词表检查。
@@ -22,7 +22,7 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-此次训练环境为 PyTorch 2.11.0+cu128、RDKit 2026.09.3、NumPy 2.4.6。`requirements.txt` 给出依赖范围，不承诺跨版本或不同 GPU 的逐位一致性。绘制中文图建议安装 Microsoft YaHei 或 Noto Sans CJK SC 字体。
+此次训练环境为 PyTorch 2.11.0+cu128、RDKit 2026.09.3、NumPy 2.4.6。`requirements.txt` 给出依赖范围，不承诺跨版本或不同 GPU 的逐位一致性。
 
 ## 运行顺序
 
@@ -34,13 +34,9 @@ python scripts/audit_strict_inputs.py
 python scripts/run_retraining.py
 python scripts/run_large_sampling.py
 python scripts/heldout_mass_rank.py
-python scripts/summarize_results.py
-python scripts/prepare_paper_figures.py
-python scripts/plot_paper_figures.py
-python scripts/finalize_paper_figures.py
 ```
 
-训练输出为 `weights/` 与 `work/retraining_vocab_train_only/`；采样输出为 `work/large_sampling/{migration,constrained}/f{fold}_s17/`，两版分目录存放。结果汇总进入 `结果汇总/`，八类图进入 `论文对照八图/`。正式全流程计算量较大；采样脚本支持累计节点恢复，恢复时必须保持检查点、输入和采样参数一致。
+训练输出为 `weights/` 与 `work/retraining_vocab_train_only/`；采样输出为 `work/large_sampling/{migration,constrained}/f{fold}_s17/`，两版分目录存放。质量检索评价保存为该工作目录中的 JSON 和 CSV 文件。正式全流程计算量较大；采样脚本支持累计节点恢复，恢复时必须保持检查点、输入和采样参数一致。
 
 单折采样示例（需先生成相应检查点）：
 
